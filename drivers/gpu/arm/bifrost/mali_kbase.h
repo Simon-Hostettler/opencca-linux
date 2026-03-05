@@ -23,6 +23,7 @@
 #define _KBASE_H_
 
 #include <mali_malisw.h>
+#include <linux/version_compat_defs.h>
 
 #include <mali_kbase_debug.h>
 

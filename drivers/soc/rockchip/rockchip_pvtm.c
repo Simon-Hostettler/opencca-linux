@@ -16,6 +16,7 @@
 #include <linux/of.h>
 #include <linux/of_clk.h>
 #include <linux/of_platform.h>
+#include <linux/of_device.h>
 #include <linux/platform_device.h>
 #include <linux/regmap.h>
 #include <linux/reset.h>
@@ -96,13 +97,11 @@ static int pvtm_value_show(struct seq_file *s, void *data)
 		return 0;
 	}
 
-	if (pvtm->tz && pvtm->tz->ops && pvtm->tz->ops->get_temp) {
-		ret = pvtm->tz->ops->get_temp(pvtm->tz, &cur_temp);
+	ret = thermal_zone_get_temp(pvtm->tz, &cur_temp);
 		if (ret)
 			dev_err(pvtm->dev, "debug failed to get temp\n");
 		else
 			seq_printf(s, "temp: %d ", cur_temp);
-	}
 	seq_puts(s, "pvtm: ");
 	for (i = 0; i < pvtm->info->num_rings; i++) {
 		value = pvtm->ops->get_value(pvtm, i, 1000);

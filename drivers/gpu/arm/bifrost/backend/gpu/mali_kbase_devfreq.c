@@ -39,7 +39,6 @@
 #include <linux/pm_runtime.h>
 #include "mali_kbase_devfreq.h"
 
-#include <soc/rockchip/rockchip_ipa.h>
 #include <soc/rockchip/rockchip_opp_select.h>
 #include <soc/rockchip/rockchip_system_monitor.h>
 

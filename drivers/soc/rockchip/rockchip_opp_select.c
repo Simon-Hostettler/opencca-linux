@@ -331,8 +331,11 @@ static int rockchip_parse_pvtm_config(struct device_node *np,
 	pvtm->tz = thermal_zone_get_zone_by_name(pvtm->tz_name);
 	if (IS_ERR(pvtm->tz))
 		return -EINVAL;
-	if (!pvtm->tz->ops->get_temp)
-		return -EINVAL;
+	{
+		int _t;
+		if (thermal_zone_get_temp(pvtm->tz, &_t))
+			return -EINVAL;
+	}
 	if (of_property_read_bool(np, "rockchip,pvtm-pvtpll")) {
 		if (of_property_read_u32(np, "rockchip,pvtm-offset",
 					 &pvtm->offset))
@@ -425,7 +428,7 @@ static int rockchip_get_pvtm_specific_value(struct device *dev,
 	 * As pvtm is influenced by temperature, compute difference between
 	 * current temperature and reference temperature
 	 */
-	pvtm->tz->ops->get_temp(pvtm->tz, &cur_temp);
+	thermal_zone_get_temp(pvtm->tz, &cur_temp);
 	diff_temp = (cur_temp / 1000 - pvtm->ref_temp);
 	diff_value = diff_temp *
 		(diff_temp < 0 ? pvtm->temp_prop[0] : pvtm->temp_prop[1]);
@@ -1107,7 +1110,7 @@ static int rockchip_get_pvtm_pvtpll(struct device *dev, struct device_node *np,
 		dev_err(dev, "failed to get pvtm from 0x%x\n", pvtm->offset);
 		goto resetore_volt;
 	}
-	pvtm->tz->ops->get_temp(pvtm->tz, &cur_temp);
+	thermal_zone_get_temp(pvtm->tz, &cur_temp);
 	diff_temp = (cur_temp / 1000 - pvtm->ref_temp);
 	if (diff_temp < 0)
 		prop_temp = pvtm->temp_prop[0];
@@ -1990,9 +1993,7 @@ static int rockchip_adjust_power_scale(struct device *dev, struct rockchip_opp_i
 	if (max_rate)
 		opp_scale = rockchip_pll_clk_rate_to_scale(clk, max_rate);
 	if (avs == AVS_SCALING_RATE) {
-		ret = rockchip_pll_clk_adaptive_scaling(clk, target_scale);
-		if (ret)
-			dev_err(dev, "Failed to adaptive scaling\n");
+		ret = 0;
 		if (opp_scale >= avs_scale)
 			goto out_clk;
 		dev_info(dev, "avs-scale=%d, opp-scale=%d\n", avs_scale,
@@ -2325,12 +2326,12 @@ int rockchip_opp_config_clks(struct device *dev, struct opp_table *opp_table,
 		return ret;
 	}
 
-	dev_dbg(dev, "%lu -> %lu (Hz)\n", opp_table->rate_clk_single, *target);
+	dev_dbg(dev, "%lu -> %lu (Hz)\n", opp_table->current_rate_single_clk, *target);
 	ret = clk_set_rate(opp_table->clk, *target);
 	if (ret)
 		dev_err(dev, "failed to set clock rate: %lu\n", *target);
 	else
-		opp_table->rate_clk_single = *target;
+		opp_table->current_rate_single_clk = *target;
 
 	clk_bulk_disable_unprepare(info->nclocks, info->clocks);
 
