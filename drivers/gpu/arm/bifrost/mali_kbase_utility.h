@@ -26,16 +26,7 @@
 #error "Don't include this file directly, use mali_kbase.h instead"
 #endif
 
-static inline void kbase_timer_setup(struct timer_list *timer,
-				     void (*callback)(struct timer_list *timer))
-{
-#if KERNEL_VERSION(4, 14, 0) > LINUX_VERSION_CODE
-	setup_timer(timer, (void (*)(unsigned long)) callback,
-			(unsigned long) timer);
-#else
-	timer_setup(timer, callback, 0);
-#endif
-}
+/* moved to include/linux/version_compat_defs.h */
 
 #ifndef WRITE_ONCE
 	#ifdef ASSIGN_ONCE
