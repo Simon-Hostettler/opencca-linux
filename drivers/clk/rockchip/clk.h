@@ -1084,6 +1084,9 @@ void rockchip_clk_protect_critical(const char *const clocks[], int nclocks);
 void rockchip_register_restart_notifier(struct rockchip_clk_provider *ctx,
 					unsigned int reg, void (*cb)(void));
 
+int rockchip_pll_clk_rate_to_scale(struct clk *clk, unsigned long rate);
+int rockchip_pll_clk_scale_to_rate(struct clk *clk, unsigned int scale);
+
 #define ROCKCHIP_SOFTRST_HIWORD_MASK	BIT(0)
 
 struct clk *rockchip_clk_register_halfdiv(const char *name,
