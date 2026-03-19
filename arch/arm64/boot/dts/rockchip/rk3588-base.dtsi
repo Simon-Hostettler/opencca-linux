@@ -442,7 +442,8 @@
 	};
 
 	gpu: gpu@fb000000 {
-		compatible = "arm,mali-valhall";
+		compatible = "arm,mali-valhall",
+			     "rockchip,rk3588-mali";
 		reg = <0x0 0xfb000000 0x0 0x200000>;
 		interrupts = <GIC_SPI 94 IRQ_TYPE_LEVEL_HIGH 0>,
 			     <GIC_SPI 93 IRQ_TYPE_LEVEL_HIGH 0>,
