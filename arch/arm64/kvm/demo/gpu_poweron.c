@@ -54,6 +54,10 @@ gpu_poweron_probe(struct platform_device* pdev)
         return ret;
     }
 
+    ret = clk_set_rate(gpdev->clk, 800000000);
+    if (ret)
+        dev_warn(&pdev->dev, "clk_set_rate(800MHz) failed: %d\n", ret);
+
     gpu_id = readl(gpdev->iomem + GPU_ID);
     shaders = readl(gpdev->iomem + GPU_SHADER_PRESENT_LO);
     dev_info(&pdev->dev, "GPU ID: 0x%08x, shaders: 0x%x\n", gpu_id, shaders);

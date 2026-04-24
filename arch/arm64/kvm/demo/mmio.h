@@ -4,7 +4,7 @@
 #include "ioctl.h"
 
 #define GPU_GUEST_RAM_BASE 0x80000000ULL
-#define GPU_GUEST_RAM_SIZE 0x20000000ULL
+#define GPU_GUEST_RAM_SIZE 0x60000000ULL
 #define GPU_IDENTITY_MAP 1
 
 static inline bool demo_ipa_in_identity(phys_addr_t ipa)

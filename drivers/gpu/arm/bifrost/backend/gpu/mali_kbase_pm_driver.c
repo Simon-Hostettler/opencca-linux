@@ -1017,8 +1017,22 @@ static int kbase_pm_mcu_update_state(struct kbase_device *kbdev)
 
 		case KBASE_MCU_ON_PEND_HALT:
 			if (kbase_csf_firmware_mcu_halted(kbdev)) {
+				struct kbase_csf_global_iface *global_iface = &kbdev->csf.global_iface;
+				unsigned long flags;
+				u32 ack;
+
 				KBASE_KTRACE_ADD(kbdev, CSF_FIRMWARE_MCU_HALTED, NULL,
 					kbase_csf_ktrace_gpu_cycle_cnt(kbdev));
+
+				// Firmware forgets to toggle GLB_ACK, REQ now doesn't match
+				// and next MCU boot reads mismatch & halts. Sync REQ to observed ACK
+				// so state is clean across reload	
+				
+				kbase_csf_scheduler_spin_lock(kbdev, &flags);
+				ack = kbase_csf_firmware_global_output(global_iface, GLB_ACK);
+				kbase_csf_firmware_global_input(global_iface, GLB_REQ, ack);
+				kbase_csf_scheduler_spin_unlock(kbdev, flags);
+
 				if (kbdev->csf.firmware_hctl_core_pwr)
 					backend->mcu_state =
 						KBASE_MCU_HCTL_SHADERS_READY_OFF;

@@ -3528,6 +3528,19 @@ static vm_fault_t kbase_csf_user_io_pages_vm_fault(struct vm_fault *vmf)
 	if (vmf->address == doorbell_cpu_addr) {
 #endif
 		doorbell_page_pfn = get_queue_doorbell_pfn(kbdev, queue);
+		dev_info_once(kbdev->dev,
+			"kbase_csf_user_io_pages_vm_fault: doorbell branch pfn=0x%lx\n",
+			doorbell_page_pfn);
+#ifdef CONFIG_OPENCCA_DEMO
+		/* userspace-visible GPU MMIO must be mapped at NS-S2 */
+		if (is_realm_world()) {
+			unsigned long ipa = doorbell_page_pfn << PAGE_SHIFT;
+
+			if (ipa >= kbdev->reg_start &&
+			    ipa <  kbdev->reg_start + kbdev->reg_size)
+				doorbell_pgprot = pgprot_decrypted(doorbell_pgprot);
+		}
+#endif
 		ret = mgm_dev->ops.mgm_vmf_insert_pfn_prot(mgm_dev,
 			KBASE_MEM_GROUP_CSF_IO, vma, doorbell_cpu_addr,
 			doorbell_page_pfn, doorbell_pgprot);
