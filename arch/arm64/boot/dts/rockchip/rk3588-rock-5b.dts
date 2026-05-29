@@ -319,10 +319,10 @@
 		pinctrl-0 = <&usbc0_int>;
 		vbus-supply = <&vcc12v_dcin>;
 		/*
-		 * When the board is starting to send power-delivery messages
-		 * too late (5 seconds according to the specification), the
-		 * power-supply reacts with a hard-reset. That removes the
-		 * power from VBUS for some time, which resets te whole board.
+		 * Keep the kernel TCPM/fusb302 disabled. U-Boot negotiates the 20 V/65 W PD
+		 * contract before handoff and the fusb302 PHY holds it autonomously into Linux. 
+		 * If the kernel driver probes it tears down and re-negotiates the live contract
+		 * which glitches VBUS and power-cycles the whole board. So leave negotiation to U-Boot
 		 */
 		status = "fail";
 
@@ -537,7 +537,7 @@
 		};
 
 		usbc0_int: usbc0-int {
-			rockchip,pins = <3 RK_PB4 RK_FUNC_GPIO &pcfg_pull_none>;
+			rockchip,pins = <3 RK_PB4 RK_FUNC_GPIO &pcfg_pull_up>;
 		};
 	};
 };
